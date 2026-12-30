@@ -1,0 +1,16 @@
+contenteditable
+docstrings
+domcontentloaded
+HTTPSTATUS
+makeplane
+mypy
+networkidle
+pgdata
+pytest
+redisdata
+spinstr
+subshell
+urandom
+urllib
+urlopen
+virtualenvs
