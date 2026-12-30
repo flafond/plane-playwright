@@ -12,6 +12,7 @@
   ],
   "ignorePaths": [
     "project-words.txt",
-    "/home/frank/.copilot/**"
+    "/home/frank/.copilot/**",
+    "uv.lock"
   ]
 }

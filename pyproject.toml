@@ -14,7 +14,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.pytest.ini_options]
-addopts = "-ra"
+addopts = "-ra --dist loadgroup"
 testpaths = ["tests"]
 markers = ["ui: browser UI test"]
 
@@ -32,5 +32,7 @@ quote-style = "preserve"
 
 [dependency-groups]
 dev = [
+    "filelock>=4.7.0",
+    "pytest-xdist>=3.9.0",
     "ruff>=0.17.8",
 ]

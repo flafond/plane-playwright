@@ -30,30 +30,13 @@ def test_create_view_with_priority_and_assignee_filters(
     assert len(work_items) >= 2
 
     view_name = unique_name('UI view')
-    plane_page.open_views(project_id)
-    page = authenticated_page
-    page.get_by_role('button', name='Add view').click()
-    page.get_by_placeholder('Title').fill(view_name)
-    dialog = page.locator('[role=presentation]').filter(has_text='Create View')
+    dialog = plane_page.open_views(project_id).add_view()
+    dialog.set_title(view_name)
+    dialog.filter_by_priorities('Urgent', 'High')
+    dialog.filter_by_assignees('tester')
+    view_id = dialog.save()
 
-    dialog.locator('[role=combobox]').last.click()
-    page.get_by_text('Priority', exact=True).last.click()
-    page.get_by_text('Urgent', exact=True).click()
-    page.get_by_text('High', exact=True).click()
-    page.keyboard.press('Escape')
-
-    dialog.locator('[role=combobox]').last.click()
-    page.get_by_text('Assignees', exact=True).last.click()
-    page.get_by_text('tester', exact=True).click()
-    page.keyboard.press('Escape')
-    with page.expect_response(
-        lambda response: (
-            response.request.method == 'POST' and f'/projects/{project_id}/views/' in response.url
-        )
-    ) as view_response:
-        dialog.get_by_role('button', name='Create View').click()
-    view_id = str(view_response.value.json()['id'])
-    response = page.request.get(
+    response = authenticated_page.request.get(
         f'{settings.base_url}/api/workspaces/{settings.workspace_slug}/'
         f'projects/{project_id}/views/{view_id}/'
     )

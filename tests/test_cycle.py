@@ -1,7 +1,6 @@
 from datetime import date, timedelta
 
 import pytest
-from playwright.sync_api import Page
 
 from plane_ui_tests.api import PlaneAPI
 from plane_ui_tests.config import settings
@@ -11,7 +10,7 @@ from plane_ui_tests.pages import PlanePage
 
 @pytest.mark.ui
 def test_create_cycle_with_work_items(
-    plane_api: PlaneAPI, plane_page: PlanePage, project: dict[str, object], authenticated_page: Page
+    plane_api: PlaneAPI, plane_page: PlanePage, project: dict[str, object]
 ) -> None:
     project_id = str(project['id'])
     work_items = [
@@ -31,25 +30,16 @@ def test_create_cycle_with_work_items(
     start_date = date.today() + timedelta(days=30)
     end_date = date.today() + timedelta(days=60)
 
-    plane_page.open_cycles(project_id)
-    page = authenticated_page
-    page.get_by_role('button', name='Add cycle').click()
-    page.get_by_placeholder('Title').fill(cycle_name)
-    page.get_by_role('button', name='Start date - End date').click()
-    page.get_by_role('button', name='Go to the Next Month').click()
-    page.get_by_text(str(start_date.day), exact=True).last.click()
-    page.get_by_role('button', name='Go to the Next Month').click()
-    page.get_by_text(str(end_date.day), exact=True).last.click()
-    page.get_by_role('button', name='Create cycle').last.click()
-    page.wait_for_timeout(1_000)
+    cycles_page = plane_page.open_cycles(project_id)
+    create_dialog = cycles_page.add_cycle()
+    create_dialog.set_title(cycle_name)
+    create_dialog.set_date_range(start_date, end_date)
+    create_dialog.save()
 
-    page.get_by_text(cycle_name, exact=True).click()
-    page.wait_for_url(f'**/projects/{project_id}/cycles/**')
-    page.get_by_role('button', name='Add existing work item').click()
-    for work_item in work_items:
-        page.get_by_text(str(work_item['name']), exact=True).click()
-    page.get_by_role('button', name='Add selected work items').click()
-    page.wait_for_timeout(1_000)
+    cycle_page = cycles_page.open_cycle(cycle_name)
+    add_dialog = cycle_page.add_existing_work_items()
+    add_dialog.select_work_items(*(str(work_item['name']) for work_item in work_items))
+    add_dialog.save()
 
     cycle = next(
         item

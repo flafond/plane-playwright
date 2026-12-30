@@ -10,7 +10,6 @@ do another pass using TypeScript (don't worry about this for now).
 
 * [Application documentation](https://docs.plane.so/)
 * [API documentation](https://developers.plane.so/api-reference)
-* `X-API-Key: plane_api_9964734cbecb4db6b238c25200686105`
 
 ### Testing Best Practices
 

@@ -1,5 +1,7 @@
 from playwright.sync_api import Page
 
+from plane_ui_tests.cycles import CyclesPage
+from plane_ui_tests.views import ViewsPage
 from plane_ui_tests.work_items import IssuesPage
 
 
@@ -22,14 +24,16 @@ class PlanePage:
         )
         return IssuesPage(self.page)
 
-    def open_cycles(self, project_id: str) -> None:
+    def open_cycles(self, project_id: str) -> CyclesPage:
         self.page.goto(
             f"{self.base_url}/{self.workspace_slug}/projects/{project_id}/cycles/",
             wait_until="domcontentloaded",
         )
+        return CyclesPage(self.page)
 
-    def open_views(self, project_id: str) -> None:
+    def open_views(self, project_id: str) -> ViewsPage:
         self.page.goto(
             f"{self.base_url}/{self.workspace_slug}/projects/{project_id}/views/",
             wait_until="domcontentloaded",
         )
+        return ViewsPage(self.page)

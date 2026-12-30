@@ -23,6 +23,7 @@ Python/Playwright tests exercise Plane UI flows and verify persisted state throu
 
 ```bash
 uv run pytest
+uv run pytest -n 3  # in parallel, using 3 workers
 uv run pytest tests/test_work_item.py
 uv run pytest tests/test_cycle.py tests/test_view.py
 uv run pytest tests/test_view.py -q
@@ -35,8 +36,18 @@ Playwright failures include traces and screenshots in `test-results/` when captu
 - Project fixtures create a unique project through the API.
 - Project cleanup deletes the project and dependent test objects.
 - Tests use unique names and API-created prerequisites.
+- The suite signs in once, even with parallel workers, and gives each test a fresh browser context
+  with that session.
 - Stable date helpers choose dates relative to today, avoiding fixed past/future boundaries.
 - Tests do not depend on execution order.
+
+Some tests must not use the shared session or user:
+
+- Tests that sign out: use the `page` fixture and call `sign_in()`, because signing out ends the
+  shared session for every other test.
+- Tests that change the account (email, password, deactivation) or preferences (theme, sidebar): use
+  a separate Plane user, because this state is stored per user. Mark tests that share that user with
+  `@pytest.mark.xdist_group('account')` so they run one at a time on the same worker.
 
 For a full regression reset, stop and recreate the Plane Docker environment from
 `plane-app/docker-compose.yaml`, then run the suite against a freshly initialized workspace.
