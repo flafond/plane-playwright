@@ -8,7 +8,11 @@
     }
   ],
   "dictionaries": [
-    "project-words"
+    "project-words",
+    "git",
+    "python",
+    "python-common",
+    "softwareTerms",
   ],
   "ignorePaths": [
     "project-words.txt",

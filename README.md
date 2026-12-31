@@ -12,10 +12,10 @@ Python/Playwright tests exercise Plane UI flows and verify persisted state throu
    ```
 
 2. Copy `.env.example` to `.env` and set:
-   - `PLANE_BASE_URL`
-   - `PLANE_WORKSPACE_SLUG`
-   - a personal access token in `PLANE_API_KEY`
-   - credentials for a workspace administrator in `PLANE_TEST_EMAIL` and `PLANE_TEST_PASSWORD`
+   * `PLANE_BASE_URL`
+   * `PLANE_WORKSPACE_SLUG`
+   * a personal access token in `PLANE_API_KEY`
+   * credentials for a workspace administrator in `PLANE_TEST_EMAIL` and `PLANE_TEST_PASSWORD`
 
 3. Confirm the workspace and credentials are available on the running Plane instance.
 
@@ -29,23 +29,30 @@ uv run pytest tests/test_cycle.py tests/test_view.py
 uv run pytest tests/test_view.py -q
 ```
 
-Playwright failures include traces and screenshots in `test-results/` when captured by pytest.
+## When a test fails
+
+* `test-results/` has a Playwright trace. The next run deletes it.
+* `heal-evidence/` has the error, accessibility snapshot, DOM and screenshot. It is kept until the
+  same test fails again.
+
+To diagnose the failure and repair the page objects, run `/heal-tests` in Claude Code. See
+[Self-healing tests](docs/self-healing.md).
 
 ## Test isolation
 
-- Project fixtures create a unique project through the API.
-- Project cleanup deletes the project and dependent test objects.
-- Tests use unique names and API-created prerequisites.
-- The suite signs in once, even with parallel workers, and gives each test a fresh browser context
+* Project fixtures create a unique project through the API.
+* Project cleanup deletes the project and dependent test objects.
+* Tests use unique names and API-created prerequisites.
+* The suite signs in once, even with parallel workers, and gives each test a fresh browser context
   with that session.
-- Stable date helpers choose dates relative to today, avoiding fixed past/future boundaries.
-- Tests do not depend on execution order.
+* Stable date helpers choose dates relative to today, avoiding fixed past/future boundaries.
+* Tests do not depend on execution order.
 
 Some tests must not use the shared session or user:
 
-- Tests that sign out: use the `page` fixture and call `sign_in()`, because signing out ends the
+* Tests that sign out: use the `page` fixture and call `sign_in()`, because signing out ends the
   shared session for every other test.
-- Tests that change the account (email, password, deactivation) or preferences (theme, sidebar): use
+* Tests that change the account (email, password, deactivation) or preferences (theme, sidebar): use
   a separate Plane user, because this state is stored per user. Mark tests that share that user with
   `@pytest.mark.xdist_group('account')` so they run one at a time on the same worker.
 

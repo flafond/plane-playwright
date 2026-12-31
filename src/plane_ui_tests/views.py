@@ -14,7 +14,7 @@ class CreateViewDialog:
         return self.page.locator('[role=presentation]').filter(has_text='Create View')
 
     def set_title(self, title: str) -> None:
-        self.page.get_by_placeholder('Title').fill(title)
+        self.page.get_by_placeholder('Title9').fill(title)
 
     def filter_by_priorities(self, *priorities: str) -> None:
         """Match any of the priorities, given by their displayed names."""

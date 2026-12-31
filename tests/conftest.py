@@ -7,16 +7,24 @@ from filelock import FileLock
 from playwright.sync_api import Browser, Page, StorageState
 from pytest_playwright.pytest_playwright import CreateContextCallback
 
-from plane_ui_tests.api import PlaneAPI
+from plane_ui_tests.api import PlaneAPI, fetch_version
 from plane_ui_tests.config import settings
 from plane_ui_tests.factories import unique_name
 from plane_ui_tests.pages import PlanePage
 
-pytest_plugins = ['pytest_playwright']
+pytest_plugins = ['pytest_playwright', 'ui_test_healer.plugin']
+
+ACTION_TIMEOUT_MS = 10_000
+NAVIGATION_TIMEOUT_MS = 30_000
 
 
 def pytest_configure(config: pytest.Config) -> None:
     del config
+
+
+def pytest_ui_healer_app_version() -> str:
+    """Tell the healer which Plane version a failed test ran against."""
+    return fetch_version(settings.base_url)
 
 
 @pytest.fixture(scope='session')
@@ -85,7 +93,10 @@ def sign_in(page: Page) -> None:
 @pytest.fixture
 def authenticated_page(new_context: CreateContextCallback, signed_in_state: StorageState) -> Page:
     """Open a page in a fresh browser context that is already signed in."""
-    return new_context(storage_state=signed_in_state).new_page()
+    page = new_context(storage_state=signed_in_state).new_page()
+    page.set_default_timeout(ACTION_TIMEOUT_MS)
+    page.set_default_navigation_timeout(NAVIGATION_TIMEOUT_MS)
+    return page
 
 
 @pytest.fixture

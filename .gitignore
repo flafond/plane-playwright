@@ -3,6 +3,7 @@ __pycache__/
 .pytest_cache/
 .env
 test-results/
+heal-evidence/
 playwright-report/
 *.py[cod]
 

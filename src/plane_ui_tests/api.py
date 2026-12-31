@@ -4,6 +4,13 @@ from typing import Any
 import requests
 
 
+def fetch_version(base_url: str) -> str:
+    """Return the running Plane version. This endpoint needs no credentials."""
+    response = requests.get(f'{base_url.rstrip("/")}/api/instances/', timeout=5)
+    response.raise_for_status()
+    return str(response.json()['instance']['current_version'])
+
+
 class PlaneAPI:
     def __init__(self, base_url: str, api_key: str) -> None:
         self.base_url = base_url.rstrip("/")
