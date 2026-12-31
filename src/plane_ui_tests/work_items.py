@@ -2,9 +2,10 @@
 
 from datetime import date
 
-from playwright.sync_api import Locator, Page
+from playwright.sync_api import Locator, Page, expect
 
 from plane_ui_tests.date_picker import DatePicker
+from plane_ui_tests.work_item_layouts import WorkItemsLayout
 
 
 class CreateNewWorkItemDialog:
@@ -80,3 +81,15 @@ class IssuesPage:
         """Open the dialog for creating a work item."""
         self.page.get_by_role('button', name='Add work item').click()
         return CreateNewWorkItemDialog(self.page)
+
+    def show_layout[Layout: WorkItemsLayout](self, layout: type[Layout]) -> Layout:
+        """Switch to a layout and return its page object.
+
+        The project must have at least one work item visible in the current layout.
+        """
+        # Plane ignores the tabs until it has loaded the display settings, then the work items.
+        self.page.locator('a[href*="/browse/"]').first.wait_for()
+        tab = self.page.get_by_role('tab', name=layout.tab_name)
+        tab.click()
+        expect(tab).to_have_attribute('aria-selected', 'true')
+        return layout(self.page)

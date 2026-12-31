@@ -126,6 +126,32 @@ class PlaneAPI:
             f"/api/v1/workspaces/{workspace_slug}/projects/{project_id}/cycles/{cycle_id}/",
         )
 
+    def add_cycle_work_items(
+        self, workspace_slug: str, project_id: str, cycle_id: str, work_item_ids: list[str]
+    ) -> None:
+        self._request(
+            'POST',
+            f'/api/v1/workspaces/{workspace_slug}/projects/{project_id}/'
+            f'cycles/{cycle_id}/cycle-issues/',
+            json={'issues': work_item_ids},
+        )
+
+    def list_states(self, workspace_slug: str, project_id: str) -> list[dict[str, Any]]:
+        response = self._request(
+            'GET', f'/api/v1/workspaces/{workspace_slug}/projects/{project_id}/states/'
+        )
+        return response['results'] if isinstance(response, dict) else response
+
+    def list_work_item_comments(
+        self, workspace_slug: str, project_id: str, work_item_id: str
+    ) -> list[dict[str, Any]]:
+        response = self._request(
+            'GET',
+            f'/api/v1/workspaces/{workspace_slug}/projects/{project_id}/'
+            f'work-items/{work_item_id}/comments/',
+        )
+        return response['results'] if isinstance(response, dict) else response
+
     def create_view(
         self, workspace_slug: str, project_id: str, payload: Mapping[str, Any]
     ) -> dict[str, Any]:

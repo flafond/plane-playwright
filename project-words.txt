@@ -5,6 +5,7 @@ contenteditable
 delenv
 domcontentloaded
 frontends
+Gantt
 getbasetemp
 Gunicorn
 GUNICORN
@@ -15,6 +16,7 @@ makeconftest
 makeplane
 makepyfile
 makepyprojecttoml
+menuitemradio
 mkpydir
 networkidle
 pgdata

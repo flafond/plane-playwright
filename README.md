@@ -26,6 +26,7 @@ uv run pytest
 uv run pytest -n 3  # in parallel, using 3 workers
 uv run pytest tests/test_work_item.py
 uv run pytest tests/test_cycle.py tests/test_view.py
+uv run pytest tests/test_sprint.py -k board  # sprint activities, in the board layout only
 uv run pytest tests/test_view.py -q
 ```
 
@@ -47,6 +48,10 @@ To diagnose the failure and repair the page objects, run `/heal-tests` in Claude
 * The suite signs in once, even with parallel workers, and gives each test a fresh browser context
   with that session.
 * Stable date helpers choose dates relative to today, avoiding fixed past/future boundaries.
+* Sprint tests use due dates on weekdays in the middle of next month. The calendar layout hides
+  weekends, and the current month may have no later date to move a work item to.
+* The work items layout and grouping are saved per project, so changing them in a test's own project
+  does not affect other tests.
 * Tests do not depend on execution order.
 
 Some tests must not use the shared session or user:
