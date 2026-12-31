@@ -31,7 +31,7 @@ app_source_paths = ["apps/web", "packages"]
 verified_version = "1.5.3"
 
 [tool.pytest.ini_options]
-addopts = "-ra --dist loadgroup --tracing retain-on-failure"
+addopts = "-ra --dist loadgroup"
 testpaths = ["tests"]
 markers = ["ui: browser UI test"]
 

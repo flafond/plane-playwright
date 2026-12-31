@@ -17,7 +17,9 @@ from ui_test_healer.proposer import (
     propose_fix,
 )
 
-CONFIG = HealerConfig(editable_paths=('pages/*.py',), protected_paths=('pages/api.py',))
+CONFIG = HealerConfig(
+    editable_paths=('pages/*.py',), protected_paths=('pages/api.py',), verified_version='1.0'
+)
 
 
 @pytest.fixture
@@ -41,8 +43,9 @@ def diagnose(
     return Diagnosis(label=label, explanation='Renamed', citation=citation, edits=[edit])
 
 
-def test_allowed_edit_becomes_a_patch(project: Path) -> None:
-    proposal = build_proposal(diagnose(), project, CONFIG)
+@pytest.mark.parametrize('label', [Label.LOCATOR_DRIFT, Label.TEST_DEFECT])
+def test_allowed_edit_becomes_a_patch(project: Path, label: Label) -> None:
+    proposal = build_proposal(diagnose(label=label), project, CONFIG)
     assert "-click('Sign in')\n+click('Log in')\n" in proposal.patch
     assert 'Sign in' in (project / 'pages/login.py').read_text()
 
@@ -82,6 +85,7 @@ def test_proposal_is_saved_from_the_model_answer(project: Path) -> None:
     assert json.loads(proposal_file.read_text())['label'] == 'locator_drift'
     prompt = client.beta.messages.parse.call_args.kwargs['messages'][0]['content']
     assert set(json.loads(prompt)['page_objects']) == {'pages/login.py'}
+    assert json.loads(prompt)['verified_version'] == '1.0'
     assert 'Log in' in prompt
 
 

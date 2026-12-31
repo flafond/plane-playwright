@@ -1,8 +1,8 @@
 ---
 name: heal-tests
 description: Diagnose a failed Playwright UI test from its saved evidence and, if the application
-  changed on purpose, repair the page objects. Use when the user asks to heal, repair or diagnose
-  failing UI tests, or after an application upgrade breaks them.
+  changed on purpose or the page objects are wrong, repair the page objects. Use when the user asks
+  to heal, repair or diagnose failing UI tests, or after an application upgrade breaks them.
 ---
 
 # Heal UI tests
@@ -25,12 +25,14 @@ anything else, and follow it throughout. Project details are in `[tool.ui-test-h
 
 For **every** run from here on, set `HEALER_EVIDENCE_DIR=heal-evidence/reruns` and pass
 `--output heal-evidence/reruns/test-results` to pytest. Otherwise the rerun replaces the original
-evidence and deletes the Playwright trace in `test-results/`.
+evidence and deletes any Playwright trace in `test-results/`.
 
 Run no more tests at once than the project's instructions describe. An overloaded server causes
 timeouts that look like broken locators.
 
-Rerun the failed test once, unchanged. If it passes, report `flaky_or_environment` and stop.
+Rerun the failed test once, unchanged, with `--tracing retain-on-failure`. Tracing slows the
+browser, so use it only when running a single test. If the test passes, report
+`flaky_or_environment` and stop.
 
 ## 3. Diagnose
 
@@ -40,15 +42,15 @@ Rerun the failed test once, unchanged. If it passes, report `flaky_or_environmen
   and CSS classes, so check the trace if a locator depends on those.
 * The step that failed may not be the one that broke. Check that the page is in the state the
   earlier steps should have left it in.
-* Look for failed requests in the trace, if there is one: `trace.zip` holds `.network` files with one
-  JSON record per line. A server error points to `app_bug` or `flaky_or_environment`, even when the
+* Look for failed requests in the rerun's trace: `trace.zip` holds `.network` files with one JSON
+  record per line. A server error points to `app_bug` or `flaky_or_environment`, even when the
   test failed on a missing element.
 * If `app_repo` is set and `app_version` differs from `verified_version`, compare the application's
   source. Clone it into a temporary folder outside the project, turn both versions into tags with
   `app_tag_format`, and diff only the relevant files in `app_source_paths`. Look in the commits and
   release notes for the reason.
 * If the version has not changed, the application probably has not either. Consider a server
-  problem, test data or a recent test change before drift.
+  problem, test data or a mistake in the page object (`test_defect`) before drift.
 * Choose a label. If it gets no fix, go to step 6.
 
 ## 4. Fix
@@ -58,7 +60,9 @@ explain why, and go to step 6.
 
 ## 5. Verify
 
-1. Run the healed test 3 times. All 3 must pass.
+1. Run the healed test 3 times, one run after another, with `--tracing retain-on-failure`. All 3
+   must pass. Simultaneous runs slow the server and can cause timeouts that have nothing to do with
+   the fix.
 2. Run the full suite once.
 3. Check that `git status` lists only editable files as changed.
 

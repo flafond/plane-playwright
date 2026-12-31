@@ -8,6 +8,7 @@ frontends
 getbasetemp
 Gunicorn
 GUNICORN
+hostnames
 keepends
 loadgroup
 makeconftest
@@ -17,6 +18,8 @@ makepyprojecttoml
 mkpydir
 networkidle
 pgdata
+PGDATABASE
+PGHOST
 pytester
 redisdata
 rediss
@@ -32,4 +35,5 @@ testpaths
 textbbox
 tofile
 urandom
+VHOST
 xdist

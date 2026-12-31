@@ -31,9 +31,10 @@ uv run pytest tests/test_view.py -q
 
 ## When a test fails
 
-* `test-results/` has a Playwright trace. The next run deletes it.
 * `heal-evidence/` has the error, accessibility snapshot, DOM and screenshot. It is kept until the
   same test fails again.
+* For a Playwright trace, rerun the failed test with `--tracing retain-on-failure`. It is saved in
+  `test-results/` until the next run. Tracing is off by default because it slows parallel runs.
 
 To diagnose the failure and repair the page objects, run `/heal-tests` in Claude Code. See
 [Self-healing tests](docs/self-healing.md).

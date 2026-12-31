@@ -42,12 +42,13 @@ class Label(StrEnum):
 
     LOCATOR_DRIFT = 'locator_drift'
     PROCESS_CHANGE = 'process_change'
+    TEST_DEFECT = 'test_defect'
     APP_BUG = 'app_bug'
     FLAKY_OR_ENVIRONMENT = 'flaky_or_environment'
     UNCLEAR = 'unclear'
 
 
-FIXABLE_LABELS = frozenset({Label.LOCATOR_DRIFT, Label.PROCESS_CHANGE})
+FIXABLE_LABELS = frozenset({Label.LOCATOR_DRIFT, Label.PROCESS_CHANGE, Label.TEST_DEFECT})
 
 
 class Edit(BaseModel):
@@ -89,7 +90,7 @@ def propose_fix(
 
 
 def build_prompt(evidence: Path, project_root: Path, config: HealerConfig) -> str:
-    """Combine the failure, accessibility snapshots and page objects into one JSON document."""
+    """Combine the evidence, last verified version and page objects into one JSON document."""
     record = FailureRecord.model_validate_json((evidence / FAILURE_FILE).read_text('utf-8'))
     paths = {
         path
@@ -101,6 +102,7 @@ def build_prompt(evidence: Path, project_root: Path, config: HealerConfig) -> st
     return json.dumps(
         {
             'failure': record.model_dump(mode='json'),
+            'verified_version': config.verified_version,
             'accessibility_snapshots': {
                 page.aria_file: (evidence / page.aria_file).read_text('utf-8')
                 for page in record.pages

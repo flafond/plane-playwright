@@ -1,22 +1,26 @@
 # Healing rules
 
 A UI test has failed. Find out why, and repair the page objects only if the application changed
-on purpose. A test that passes for the wrong reason is worse than one that fails.
+on purpose or the page objects themselves are wrong. A test that passes for the wrong reason is
+worse than one that fails.
 
 ## Label the failure
 
 Choose exactly one label:
 
-| Label                  | Meaning                                                     | Propose a fix? |
-|------------------------|-------------------------------------------------------------|----------------|
-| `locator_drift`        | Same process, but an element's name, role or markup changed | Yes            |
-| `process_change`       | The steps to reach the same result changed                  | Yes            |
-| `app_bug`              | The application does not do what the test requires          | No             |
-| `flaky_or_environment` | Timing, test data, network, sign-in or server problem       | No             |
-| `unclear`              | The evidence does not settle it                             | No             |
+| Label                  | Meaning                                                       | Propose a fix? |
+|------------------------|-------------------------------------------------------------- |----------------|
+| `locator_drift`        | Same process, but an element's name, role or markup changed   | Yes            |
+| `process_change`       | The steps to reach the same result changed                    | Yes            |
+| `test_defect`          | The page object is wrong, and the application has not changed | Yes            |
+| `app_bug`              | The application does not do what the test requires            | No             |
+| `flaky_or_environment` | Timing, test data, network, sign-in or server problem         | No             |
+| `unclear`              | The evidence does not settle it                               | No             |
 
 * `process_change` needs a citation: a release note or commit showing that the change was
   intended. Without one, use `unclear`.
+* `test_defect` needs evidence that the application has not changed, such as an `app_version` equal
+  to `verified_version`. Without it, use another label.
 * A missing element is not proof of drift. If its replacement is not evident, use `app_bug` or
   `unclear`.
 

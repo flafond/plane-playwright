@@ -9,7 +9,8 @@ fix.
 1. A test fails, and the `ui_test_healer` plugin saves evidence in `heal-evidence/`.
 2. In Claude Code, run `/heal-tests`. It diagnoses the failure using the evidence and, after an
    upgrade, the difference between the two versions of Plane's source.
-3. If Plane changed on purpose, it edits the page objects and reruns the tests.
+3. If Plane changed on purpose, or the page objects are wrong, it edits the page objects and reruns
+   the tests.
 4. You review the uncommitted diff, then commit or discard it.
 
 The labels and limits are in [rules.md](../src/ui_test_healer/rules.md).
