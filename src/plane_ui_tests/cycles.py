@@ -1,5 +1,6 @@
 """Page objects for a project's cycles pages and their dialogs."""
 
+import re
 from datetime import date
 
 from playwright.sync_api import Locator, Page
@@ -76,5 +77,6 @@ class CyclesPage:
     def open_cycle(self, name: str) -> CyclePage:
         """Open a listed cycle by its name."""
         self.page.get_by_text(name, exact=True).click()
-        self.page.wait_for_url('**/projects/*/cycles/*')
+        # Require an ID after 'cycles/', because the list page's URL is the same without one.
+        self.page.wait_for_url(re.compile(r'/projects/[^/]+/cycles/[^/]+/?$'))
         return CyclePage(self.page)
