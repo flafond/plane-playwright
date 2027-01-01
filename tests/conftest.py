@@ -9,8 +9,9 @@ from pytest_playwright.pytest_playwright import CreateContextCallback
 
 from plane_ui_tests.api import PlaneAPI, fetch_version
 from plane_ui_tests.config import settings
-from plane_ui_tests.factories import unique_name
+from plane_ui_tests.factories import sprint_dates, unique_name
 from plane_ui_tests.pages import PlanePage
+from plane_ui_tests.sprint import SprintWorkItem
 
 pytest_plugins = ['pytest_playwright', 'ui_test_healer.plugin']
 
@@ -124,3 +125,44 @@ def project(plane_api: PlaneAPI) -> Iterator[dict[str, object]]:
     finally:
         project_id = str(created['id'])
         plane_api.delete_project(settings.workspace_slug, project_id)
+
+
+@pytest.fixture
+def sprint_work_items(plane_api: PlaneAPI, project: dict[str, object]) -> list[SprintWorkItem]:
+    """Create two work items, so tests can tell that only the intended one changes."""
+    project_id = str(project['id'])
+    dates = sprint_dates()
+    states = plane_api.list_states(settings.workspace_slug, project_id)
+    backlog = next(state for state in states if state['name'] == 'Backlog')
+    members = plane_api.list_members(settings.workspace_slug)
+    active_user = next(member for member in members if member['email'] == settings.test_email)
+    created = [
+        plane_api.create_work_item(
+            settings.workspace_slug,
+            project_id,
+            {
+                'name': unique_name('Sprint work item'),
+                'state': str(backlog['id']),
+                'assignees': [str(active_user['id'])],
+                'target_date': dates.due.isoformat(),
+            },
+        )
+        for _ in range(2)
+    ]
+    cycle = plane_api.create_cycle(
+        settings.workspace_slug,
+        project_id,
+        {
+            'name': unique_name('Current sprint'),
+            'project_id': project_id,
+            'start_date': dates.start.isoformat(),
+            'end_date': dates.end.isoformat(),
+        },
+    )
+    plane_api.add_cycle_work_items(
+        settings.workspace_slug, project_id, str(cycle['id']), [str(item['id']) for item in created]
+    )
+    return [
+        SprintWorkItem(plane_api, project_id, str(item['id']), str(item['name']), dates)
+        for item in created
+    ]

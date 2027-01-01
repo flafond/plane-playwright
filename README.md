@@ -28,7 +28,50 @@ uv run pytest tests/test_work_item.py
 uv run pytest tests/test_cycle.py tests/test_view.py
 uv run pytest tests/test_sprint.py -k board  # sprint activities, in the board layout only
 uv run pytest tests/test_view.py -q
+uv run pytest tests/test_responsive.py -n 3  # small screens
+uv run pytest tests/test_responsive.py -k phone  # one screen only
+uv run pytest -k 'not phone and not tablet'  # default width (1280) only
 ```
+
+To check whether a test is flaky, repeat it with `--count`. Add `-x` to stop at the first failure:
+
+```bash
+uv run pytest tests/test_view.py --count 5
+uv run pytest tests/test_view.py --count 20 -x  # stop at the first failure
+```
+
+## Screen sizes
+
+Most tests run at 1280x720. `tests/test_responsive.py` checks the layout on the screens below, and
+that key tasks work on the three smaller ones. Each screen gets a different layout from Plane:
+
+| Screen           | Size     | Layout picker | List rows   | Open work item | Calendar work items |
+|------------------|----------|---------------|-------------|----------------|---------------------|
+| Phone            | 412x839  | Menu of 3     | Stacked     | Full width     | Below the calendar  |
+| Tablet portrait  | 768x1024 | Menu of 5     | Stacked     | Half width     | In day cells        |
+| Tablet landscape | 1024x768 | Menu of 5     | Single line | Half width     | In day cells        |
+| Desktop          | 1280x720 | 5 tabs        | Single line | Half width     | In day cells        |
+
+* Phones narrower than 412 pixels, such as the iPhone SE, are unsupported. This is a choice made
+  for this suite. Plane sets no such limit.
+* Other widths, such as 540, mostly repeat one of these layouts. Plane's layout changes at 640, 768,
+  1024 and 1280 pixels, and the layout picker also depends on whether the sidebar is open.
+* The screens and their expected layouts are in
+  [screens.py](src/plane_ui_tests/screens.py).
+
+Plane v1.5.3 has three bugs on these screens. Their tests are marked as expected failures, and will
+be reported as failed once Plane fixes them, as a reminder to remove the mark:
+
+* Phone: the sidebar covers the page on the first visit. Plane tries to collapse it but does not.
+  Reported as [#9356](https://github.com/makeplane/plane/issues/9356).
+* Tablet portrait: with the sidebar open, "Add work item", "Analytics" and "Add view" are cut off at
+  the right edge. Not reported yet; see the [draft report](bugreports/buttons-at-768.md).
+* Tablet portrait: the user's avatar, which opens their settings, is cut off at the right edge. With
+  a very short workspace name it fits, and the test is then reported as failed. Reported as
+  [#11056](https://github.com/makeplane/plane/issues/11056).
+
+On a phone, Plane also opens a board card as a full page instead of a panel, and does not let you
+open a work item from the calendar. The tests do not cover either.
 
 ## When a test fails
 

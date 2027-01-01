@@ -1,14 +1,11 @@
 """Simulate a team member's daily sprint activities on the work items page."""
 
-from dataclasses import dataclass
-
 import pytest
 from playwright.sync_api import expect
 
-from plane_ui_tests.api import PlaneAPI
-from plane_ui_tests.config import settings
-from plane_ui_tests.factories import SprintDates, sprint_dates, unique_name
+from plane_ui_tests.factories import unique_name
 from plane_ui_tests.pages import PlanePage
+from plane_ui_tests.sprint import SprintWorkItem
 from plane_ui_tests.work_item_layouts import (
     BoardLayout,
     CalendarLayout,
@@ -29,78 +26,6 @@ ALL_LAYOUTS = [
     pytest.param(TableLayout, id='table'),
     pytest.param(TimelineLayout, id='timeline'),
 ]
-
-
-@dataclass(frozen=True)
-class SprintWorkItem:
-    """A backlog work item in the current sprint, assigned to the signed-in user."""
-
-    api: PlaneAPI
-    project_id: str
-    id: str
-    name: str
-    dates: SprintDates
-
-    def stored_state(self) -> str:
-        """Return the name of the state that the API reports."""
-        state_id = self._stored()['state']
-        states = self.api.list_states(settings.workspace_slug, self.project_id)
-        return next(str(state['name']) for state in states if state['id'] == state_id)
-
-    def stored_due_date(self) -> str:
-        """Return the due date that the API reports, in ISO format."""
-        return str(self._stored()['target_date'])
-
-    def stored_comments(self) -> list[str]:
-        """Return the HTML of each comment that the API reports."""
-        comments = self.api.list_work_item_comments(
-            settings.workspace_slug, self.project_id, self.id
-        )
-        return [str(comment['comment_html']) for comment in comments]
-
-    def _stored(self) -> dict[str, object]:
-        return self.api.get_work_item(settings.workspace_slug, self.project_id, self.id)
-
-
-@pytest.fixture
-def sprint_work_items(plane_api: PlaneAPI, project: dict[str, object]) -> list[SprintWorkItem]:
-    """Create two work items, so tests can tell that only the intended one changes."""
-    project_id = str(project['id'])
-    dates = sprint_dates()
-    states = plane_api.list_states(settings.workspace_slug, project_id)
-    backlog = next(state for state in states if state['name'] == 'Backlog')
-    members = plane_api.list_members(settings.workspace_slug)
-    active_user = next(member for member in members if member['email'] == settings.test_email)
-    created = [
-        plane_api.create_work_item(
-            settings.workspace_slug,
-            project_id,
-            {
-                'name': unique_name('Sprint work item'),
-                'state': str(backlog['id']),
-                'assignees': [str(active_user['id'])],
-                'target_date': dates.due.isoformat(),
-            },
-        )
-        for _ in range(2)
-    ]
-    cycle = plane_api.create_cycle(
-        settings.workspace_slug,
-        project_id,
-        {
-            'name': unique_name('Current sprint'),
-            'project_id': project_id,
-            'start_date': dates.start.isoformat(),
-            'end_date': dates.end.isoformat(),
-        },
-    )
-    plane_api.add_cycle_work_items(
-        settings.workspace_slug, project_id, str(cycle['id']), [str(item['id']) for item in created]
-    )
-    return [
-        SprintWorkItem(plane_api, project_id, str(item['id']), str(item['name']), dates)
-        for item in created
-    ]
 
 
 def assert_only_first_changed_state(

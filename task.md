@@ -101,6 +101,25 @@ WI = work item
     * Assert: A completed comment box appears
     * Assert: The API confirms the change
 
+#### Phase 3
+
+Responsive layout. See [Screen sizes](./README.md#screen-sizes) for the screens and what is
+expected on each.
+
+* TEST: On a phone, tablet portrait, tablet landscape and desktop screen
+  * Assert: The sidebar is open or collapsed, as expected, on the first visit
+  * Assert: The layout picker is tabs or a menu, and offers the expected layouts
+  * Assert: List rows are stacked or on a single line
+  * Assert: An open work item takes up the full or half width
+  * Assert: Calendar work items are in the day cells or below the calendar
+  * Assert: The main controls of the work items, cycles and views pages are not cut off
+  * Assert: The user menu button is not cut off
+* TEST: On the phone and both tablet screens
+  * Act: Create a WI with a title and priority
+  * Act: Switch to the board layout and change a WI's state on its card
+  * Act: Open a WI from the list and add a comment
+  * Assert: The API confirms each change
+
 ## API Testing
 
 TODO.

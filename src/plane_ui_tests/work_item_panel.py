@@ -18,6 +18,14 @@ class WorkItemPanel:
     def _panel(self) -> Locator:
         return self.page.locator('#full-screen-portal')
 
+    def share_of_content(self) -> float:
+        """Return the share of the page content's width that the panel takes up."""
+        content = self._panel.locator('> div')
+        content_box = content.bounding_box()
+        panel_box = content.locator('> div').bounding_box()
+        assert content_box and panel_box, 'The panel must be open'
+        return panel_box['width'] / content_box['width']
+
     def change_due_date(self, current: date, new: date) -> None:
         """Replace the due date and wait for the server to save it."""
         # The due date button has no label of its own, only the date it shows.

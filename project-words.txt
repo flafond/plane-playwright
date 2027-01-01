@@ -11,6 +11,7 @@ Gunicorn
 GUNICORN
 hostnames
 keepends
+KHTML
 loadgroup
 makeconftest
 makeplane

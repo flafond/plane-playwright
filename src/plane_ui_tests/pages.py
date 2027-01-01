@@ -1,6 +1,7 @@
-from playwright.sync_api import Page
+from playwright.sync_api import Locator, Page
 
 from plane_ui_tests.cycles import CyclesPage
+from plane_ui_tests.sidebar import Sidebar
 from plane_ui_tests.views import ViewsPage
 from plane_ui_tests.work_items import IssuesPage
 
@@ -10,6 +11,15 @@ class PlanePage:
         self.page = page
         self.base_url = base_url.rstrip("/")
         self.workspace_slug = workspace_slug
+
+    @property
+    def sidebar(self) -> Sidebar:
+        return Sidebar(self.page)
+
+    @property
+    def user_menu_button(self) -> Locator:
+        """Return the user's avatar in the top bar, which opens their settings."""
+        return self.page.get_by_role('button', name='Open user menu')
 
     def open_project(self, project_id: str) -> None:
         self.page.goto(

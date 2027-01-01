@@ -69,9 +69,14 @@ class CyclesPage:
     def __init__(self, page: Page) -> None:
         self.page = page
 
+    @property
+    def add_button(self) -> Locator:
+        """Return the button for creating a cycle, which has a shorter name on a phone."""
+        return self.page.get_by_role('button', name=re.compile('^(Add cycle|Add)$'))
+
     def add_cycle(self) -> CreateCycleDialog:
         """Open the dialog for creating a cycle."""
-        self.page.get_by_role('button', name='Add cycle').click()
+        self.add_button.click()
         return CreateCycleDialog(self.page)
 
     def open_cycle(self, name: str) -> CyclePage:

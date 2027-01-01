@@ -84,6 +84,14 @@ class ListLayout(StateGroupedLayout):
 
     tab_name = 'List Layout'
 
+    def has_single_line_row(self, name: str) -> bool:
+        """Return whether the row shows the state beside the work item's name, not below it."""
+        row = self._work_item(name)
+        title = row.get_by_text(name, exact=True).bounding_box()
+        state = row.get_by_role('button', name='State, ').bounding_box()
+        assert title and state, 'The row must be visible'
+        return state['y'] < title['y'] + title['height']
+
     def _group(self, state: str) -> Locator:
         # A work item's own state button is named 'State, Todo', so it is not an exact match.
         header = self.page.get_by_role('button', name=state, exact=True)
@@ -105,6 +113,15 @@ class CalendarLayout(WorkItemsLayout):
         for _ in range(abs(months)):
             self.page.get_by_role('button', name=direction, exact=True).click()
         self.page.get_by_role('button', name=f'{target:%B %Y}', exact=True).wait_for()
+
+    def select_day(self, day: date) -> None:
+        """Show a day's work items below the calendar, which is possible only on a phone."""
+        self.page.get_by_role('button', name=str(day.day), exact=True).click()
+
+    def work_item_below(self, name: str) -> Locator:
+        """Return the work item, only if it is in the selected day's list on a phone."""
+        # The day cells also contain the work item, but a phone hides it there.
+        return self.page.get_by_text(name, exact=True).filter(visible=True)
 
     def work_item_on(self, name: str, day: date) -> Locator:
         """Return the work item, only if it is on the given day of the month shown.

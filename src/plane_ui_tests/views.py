@@ -47,7 +47,11 @@ class ViewsPage:
     def __init__(self, page: Page) -> None:
         self.page = page
 
+    @property
+    def add_button(self) -> Locator:
+        return self.page.get_by_role('button', name='Add view')
+
     def add_view(self) -> CreateViewDialog:
         """Open the dialog for creating a view."""
-        self.page.get_by_role('button', name='Add view').click()
+        self.add_button.click()
         return CreateViewDialog(self.page)

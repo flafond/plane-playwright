@@ -24,6 +24,8 @@ protected_paths = [
     "src/plane_ui_tests/api.py",
     "src/plane_ui_tests/config.py",
     "src/plane_ui_tests/factories.py",
+    "src/plane_ui_tests/screens.py",
+    "src/plane_ui_tests/sprint.py",
 ]
 app_repo = "https://github.com/makeplane/plane.git"
 app_tag_format = "v{version}"
@@ -52,6 +54,7 @@ dev = [
     "filelock>=4.7.0",
     "jscpd>=5.5.0",
     "mypy>=2.5.0",
+    "pytest-repeat>=0.9.4",
     "pytest-xdist>=3.9.0",
     "ruff>=0.17.8",
 ]

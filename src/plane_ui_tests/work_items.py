@@ -1,10 +1,12 @@
 """Page objects for a project's work items page and its dialogs."""
 
+import re
 from datetime import date
 
 from playwright.sync_api import Locator, Page, expect
 
 from plane_ui_tests.date_picker import DatePicker
+from plane_ui_tests.responses import expect_saved
 from plane_ui_tests.work_item_layouts import WorkItemsLayout
 
 
@@ -77,19 +79,74 @@ class IssuesPage:
     def __init__(self, page: Page) -> None:
         self.page = page
 
+    @property
+    def add_button(self) -> Locator:
+        """Return the button for creating a work item, which has a shorter name on a phone."""
+        return self.page.get_by_role('button', name=re.compile('^(Add work item|Work item)$'))
+
+    @property
+    def display_button(self) -> Locator:
+        return self.page.get_by_role('button', name='Display', exact=True)
+
+    @property
+    def analytics_button(self) -> Locator:
+        return self.page.get_by_role('button', name='Analytics', exact=True)
+
+    @property
+    def layout_tabs(self) -> Locator:
+        """Return the layout picker shown when the page's header is wide."""
+        return self.page.get_by_role('tablist', name='Layout', exact=True)
+
+    @property
+    def layout_menu_button(self) -> Locator:
+        """Return the layout picker shown when the page's header is narrow."""
+        return self.page.get_by_role('button', name='Layout', exact=True)
+
     def add_work_item(self) -> CreateNewWorkItemDialog:
         """Open the dialog for creating a work item."""
-        self.page.get_by_role('button', name='Add work item').click()
+        self.add_button.click()
         return CreateNewWorkItemDialog(self.page)
 
     def show_layout[Layout: WorkItemsLayout](self, layout: type[Layout]) -> Layout:
         """Switch to a layout and return its page object.
 
-        The project must have at least one work item visible in the current layout.
+        The project must have at least one work item visible in the current layout. If the picker
+        is a menu, the layout must not be the current one.
         """
-        # Plane ignores the tabs until it has loaded the display settings, then the work items.
+        self.wait_until_loaded()
+        if self.layout_tabs.is_visible():
+            self._choose_layout_tab(layout.tab_name)
+        else:
+            self._choose_layout_in_menu(layout.tab_name.removesuffix(' Layout'))
+        return layout(self.page)
+
+    def offered_layouts(self) -> list[str]:
+        """Return the names of the layouts in the picker, opening it if it is a menu."""
+        if self.layout_tabs.is_visible():
+            labels = self.layout_tabs.get_by_role('tab').evaluate_all(
+                'tabs => tabs.map(tab => tab.ariaLabel)'
+            )
+            return [label.removesuffix(' Layout') for label in labels]
+        self.layout_menu_button.click()
+        options = self.page.get_by_role('menuitem')
+        options.first.wait_for()
+        return options.all_inner_texts()
+
+    def wait_until_loaded(self) -> None:
+        """Wait for the first work item.
+
+        Plane ignores the layout picker until it has loaded the display settings, then the work
+        items.
+        """
         self.page.locator('a[href*="/browse/"]').first.wait_for()
-        tab = self.page.get_by_role('tab', name=layout.tab_name)
+
+    def _choose_layout_tab(self, name: str) -> None:
+        tab = self.page.get_by_role('tab', name=name)
         tab.click()
         expect(tab).to_have_attribute('aria-selected', 'true')
-        return layout(self.page)
+
+    def _choose_layout_in_menu(self, name: str) -> None:
+        self.layout_menu_button.click()
+        # The menu does not mark the current layout, so wait for the choice to be saved.
+        with expect_saved(self.page, 'PATCH', '/user-properties/'):
+            self.page.get_by_role('menuitem', name=name, exact=True).click()
